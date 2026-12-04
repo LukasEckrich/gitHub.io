@@ -1,1 +1,475 @@
-<h1>Meine Webseite funktioniert</h1>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lukas Eckrich, Maschinenbau und Schwingungstechnik. Ein interaktiver Rechner für den Frequenzgang eines Schwingungstilgers.">
+  <title>Lukas Eckrich · Schwingungstechnik</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f2;
+      --white: #fff;
+      --ink: #17241f;
+      --muted: #52615b;
+      --line: #d3dbd4;
+      --green: #165744;
+      --orange: #a1482d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 3.5rem)); margin-inline: auto; }
+    .skip { position: absolute; top: .75rem; left: .75rem; transform: translateY(-150%); }
+    .skip:focus { z-index: 1; transform: none; background: var(--white); padding: .5rem 1rem; }
+
+    .top { border-bottom: 1px solid var(--line); }
+    .top-inner, .bottom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 2rem;
+      padding-block: 1.05rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; font-weight: 750; }
+    .brand::before { content: ""; width: .68rem; height: .68rem; border: 2px solid var(--green); transform: rotate(45deg); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .92rem; color: var(--muted); }
+    nav a, .bottom-inner a { text-decoration-color: transparent; text-underline-offset: .26em; }
+    nav a:hover, .bottom-inner a:hover { color: var(--green); text-decoration-color: currentColor; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-block: clamp(3rem, 7vw, 6rem);
+    }
+    .overline { margin: 0 0 .85rem; color: var(--green); font-size: .91rem; font-weight: 700; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.042em; line-height: 1.05; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 5.85vw, 5.25rem); }
+    h1 span { display: block; color: var(--green); }
+    .hero-copy { max-width: 39ch; margin: 1.35rem 0 1.6rem; color: var(--muted); font-size: clamp(1rem, 1.65vw, 1.16rem); }
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.85rem;
+      padding: .66rem 1rem;
+      color: var(--white);
+      background: var(--green);
+      border-radius: .28rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .primary:hover { background: #103f32; }
+    .model {
+      margin: 0;
+      overflow: hidden;
+      padding: 1.15rem clamp(.8rem, 2.5vw, 1.45rem) 1rem;
+      background: #e8eee8;
+      border: 1px solid #d0dbd2;
+      border-radius: .45rem;
+      align-self: center;
+    }
+    .model-title { margin: 0; font-size: .95rem; font-weight: 710; }
+    #schematic { display: block; width: 100%; aspect-ratio: 420 / 166; margin-block: .4rem; }
+    .model figcaption { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; color: var(--muted); font-size: .86rem; }
+    .key { display: inline-flex; align-items: center; gap: .45rem; }
+    .swatch { display: inline-block; flex: none; width: .72rem; height: .72rem; border-radius: .16rem; background: var(--green); }
+    .swatch.secondary { background: var(--orange); }
+
+    .calculator { border-top: 1px solid var(--line); padding-block: clamp(2.8rem, 5vw, 4.25rem); }
+    h2 { margin: 0 0 .65rem; font-size: clamp(2rem, 4.6vw, 3.35rem); }
+    .intro { max-width: 64ch; margin: 0 0 1.5rem; color: var(--muted); }
+    .tool {
+      display: grid;
+      grid-template-columns: minmax(15rem, 17.5rem) minmax(0, 1fr);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: .48rem;
+      overflow: hidden;
+    }
+    .controls { min-width: 0; margin: 0; border: 0; background: #edf2ed; padding: 1.4rem; }
+    .controls h3, .chart h3 { margin: 0; font-size: 1.06rem; letter-spacing: -.018em; }
+    .control { margin-top: 1.15rem; }
+    .control-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem; }
+    .control label { font-size: .9rem; font-weight: 630; }
+    .control output { color: var(--green); font: 650 .85rem/1.25 var(--mono); white-space: nowrap; }
+    input[type="range"] { display: block; width: 100%; height: 1.55rem; margin: .2rem 0 0; accent-color: var(--green); cursor: pointer; }
+    .reset {
+      margin-top: 1.35rem;
+      min-height: 2.5rem;
+      border: 1px solid #aebeb3;
+      border-radius: .26rem;
+      padding: .3rem .65rem;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: .87rem;
+      font-weight: 650;
+    }
+    .reset:hover { background: var(--white); }
+    .chart { min-width: 0; margin: 0; padding: 1.35rem clamp(.85rem, 3vw, 1.7rem); }
+    .chart-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--muted); font-size: .85rem; }
+    .legend .swatch { width: 1rem; height: .18rem; border-radius: 0; }
+    .legend .baseline { background: none; border-top: 2px dashed #6a7470; }
+    .plot { position: relative; margin-top: .65rem; }
+    #response { display: block; width: 100%; height: clamp(17rem, 30vw, 22rem); }
+    .chart-reading {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem 1.15rem;
+      margin-top: .4rem;
+      border-top: 1px solid var(--line);
+      padding-top: .8rem;
+      color: var(--muted);
+      font-size: .85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-reading strong { color: var(--ink); }
+    .chart-reading #with-result { color: var(--green); }
+    .model-notes { margin-top: 1rem; }
+    .model-notes summary { cursor: pointer; color: var(--green); font-weight: 650; }
+    .model-notes p { max-width: 74ch; margin: .65rem 0 0; color: var(--muted); }
+    noscript p { margin: 1rem 0 0; color: var(--orange); }
+
+    .about { border-top: 1px solid var(--line); padding-block: clamp(2.8rem, 5vw, 4.1rem); }
+    .about p { max-width: 62ch; margin: .85rem 0 0; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 830px) {
+      .hero { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.65rem; }
+      .model { width: min(100%, 31rem); }
+    }
+    @media (max-width: 690px) {
+      .wrap { width: calc(100% - 2rem); }
+      .tool { grid-template-columns: minmax(0, 1fr); }
+      .controls { padding: 1.12rem; }
+      .control { margin-top: .85rem; }
+      .hero { padding-block: 2.75rem; }
+    }
+    @media (max-width: 370px) {
+      .wrap { width: calc(100% - 1.5rem); }
+      h1 { font-size: 2.32rem; }
+      .top-inner { gap: .45rem 1rem; }
+      nav { gap: .4rem .8rem; }
+    }
+  </style>
+</head>
+<body id="oben">
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#oben">Lukas Eckrich</a>
+      <nav aria-label="Hauptnavigation">
+        <a href="#tilger">Tilger-Rechner</a>
+        <a href="#ueber">Über mich</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhalt" class="wrap">
+    <section class="hero" aria-labelledby="titel">
+      <div>
+        <p class="overline">Maschinenbau und Schwingungstechnik</p>
+        <h1 id="titel">Schwingungen <span>gezielt beeinflussen.</span></h1>
+        <p class="hero-copy">Ich bin Lukas und studiere Maschinenbau im Master an der Hochschule Darmstadt. Hier sammle ich Beispiele aus der Strukturdynamik.</p>
+        <a class="primary" href="#tilger">Tilger-Rechner öffnen</a>
+      </div>
+      <figure class="model">
+        <p class="model-title">Hauptsystem und Tilger</p>
+        <canvas id="schematic" width="420" height="166" role="img" aria-label="Das Hauptsystem ist über Feder und Dämpfer am Boden gelagert. Eine zweite Feder und ein Dämpfer koppeln die Tilgermasse an die Hauptmasse. Die harmonische Kraft greift an der Hauptmasse an."></canvas>
+        <figcaption>
+          <span class="key"><span class="swatch" aria-hidden="true"></span>Hauptmasse</span>
+          <span class="key"><span class="swatch secondary" aria-hidden="true"></span>Tilgermasse</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="calculator" id="tilger" aria-labelledby="rechner-titel">
+      <h2 id="rechner-titel">Schwingungstilger</h2>
+      <p class="intro">Wie verändert ein Tilger die Resonanz? Stelle seine Masse, Abstimmfrequenz und Dämpfung ein. Im Frequenzgang siehst du, wie sich die Auslenkung der Hauptmasse verändert.</p>
+
+      <div class="tool">
+        <form class="controls" id="controls" aria-labelledby="parameter">
+          <h3 id="parameter">Tilger einstellen</h3>
+          <div class="control">
+            <div class="control-heading">
+              <label for="ratio">Massenverhältnis</label>
+              <output id="ratio-value" for="ratio">5 %</output>
+            </div>
+            <input id="ratio" type="range" min="1" max="15" step="0.5" value="5">
+          </div>
+          <div class="control">
+            <div class="control-heading">
+              <label for="frequency">Abstimmfrequenz</label>
+              <output id="frequency-value" for="frequency">400 Hz</output>
+            </div>
+            <input id="frequency" type="range" min="250" max="600" step="1" value="400">
+          </div>
+          <div class="control">
+            <div class="control-heading">
+              <label for="damping">Tilgerdämpfung</label>
+              <output id="damping-value" for="damping">10 %</output>
+            </div>
+            <input id="damping" type="range" min="0" max="30" step="0.5" value="10">
+          </div>
+          <button class="reset" type="reset">Werte zurücksetzen</button>
+        </form>
+
+        <figure class="chart">
+          <div class="chart-heading">
+            <h3>Frequenzgang der Hauptmasse</h3>
+            <div class="legend" aria-label="Legende">
+              <span class="key"><span class="swatch" aria-hidden="true"></span>Mit Tilger</span>
+              <span class="key"><span class="swatch baseline" aria-hidden="true"></span>Ohne Tilger</span>
+            </div>
+          </div>
+          <div class="plot">
+            <canvas id="response" width="720" height="330" role="img" aria-label="Frequenzgang von 200 bis 650 Hertz mit und ohne Schwingungstilger. Aktuelle Werte bei 400 Hertz stehen unter dem Diagramm."></canvas>
+          </div>
+          <figcaption class="chart-reading">
+            <strong>Bei 400 Hz</strong>
+            <span>Mit Tilger <strong id="with-result">11,2 dB</strong></span>
+            <span>Ohne Tilger <strong id="without-result">34,0 dB</strong></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <details class="model-notes">
+        <summary>Modell und Skalierung</summary>
+        <p>Das Modell besteht aus zwei gekoppelten Massen. Das Hauptsystem hat eine Eigenfrequenz von 400&nbsp;Hz und einen Dämpfungsgrad von 1&nbsp;%. Die Kraft wirkt harmonisch auf die Hauptmasse. Das Massenverhältnis ist Tilgermasse geteilt durch Hauptmasse. Die Tilgerdämpfung ist als Anteil der kritischen Dämpfung angegeben.</p>
+        <p>Die Nachgiebigkeit ist auf die statische Nachgiebigkeit des Hauptsystems normiert. 0&nbsp;dB entspricht damit der statischen Auslenkung bei gleicher Kraftamplitude. Die Kurven sind berechnete Modellwerte.</p>
+      </details>
+      <noscript><p>Für die interaktive Berechnung muss JavaScript aktiviert sein.</p></noscript>
+    </section>
+
+    <section class="about" id="ueber" aria-labelledby="ueber-titel">
+      <h2 id="ueber-titel">Über mich</h2>
+      <p>Mich interessiert, wie sich Schwingungen in Strukturen messen, simulieren und gezielt verändern lassen. In meiner Bachelorarbeit habe ich untersucht, wie lokale Resonatoren das Stoppband einer Platte beeinflussen und wie sich der Energiefluss mit der Strukturintensität auswerten lässt.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap bottom-inner">
+      <span>Lukas Eckrich</span>
+      <a href="#oben">Nach oben</a>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const primaryFrequency = 400;
+    const primaryDamping = 0.01;
+    const frequencyMin = 200;
+    const frequencyMax = 650;
+    const levelMin = -40;
+    const levelMax = 40;
+    const palette = { ink: "#17241f", muted: "#52615b", grid: "#dce4df", green: "#165744", orange: "#a1482d", bare: "#6a7470" };
+    const number = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+    const fixedNumber = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const controls = document.querySelector("#controls");
+    const response = document.querySelector("#response");
+    const schematic = document.querySelector("#schematic");
+
+    function magnitude(frequency, massRatio, tuning, damping) {
+      const r = frequency / primaryFrequency;
+      const q = tuning / primaryFrequency;
+      const rSquared = r * r;
+      const primaryReal = 1 - rSquared;
+      const primaryImaginary = 2 * primaryDamping * r;
+
+      if (massRatio === 0) {
+        return 1 / Math.hypot(primaryReal, primaryImaginary);
+      }
+
+      const couplingReal = q * q;
+      const couplingImaginary = 2 * damping * q * r;
+      const absorberReal = couplingReal - rSquared;
+      const denominatorReal = primaryReal * absorberReal - primaryImaginary * couplingImaginary - massRatio * couplingReal * rSquared;
+      const denominatorImaginary = primaryReal * couplingImaginary + primaryImaginary * absorberReal - massRatio * couplingImaginary * rSquared;
+      return Math.hypot(absorberReal, couplingImaginary) / Math.hypot(denominatorReal, denominatorImaginary);
+    }
+
+    function level(frequency, massRatio, tuning, damping) {
+      return 20 * Math.log10(magnitude(frequency, massRatio, tuning, damping));
+    }
+
+    function formatLevel(value) {
+      return value === -Infinity ? "−∞ dB" : fixedNumber.format(value) + " dB";
+    }
+
+    function prepareCanvas(canvas) {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return null;
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      return { ctx, width, height };
+    }
+
+    function line(ctx, x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function drawSchematic() {
+      const view = prepareCanvas(schematic);
+      if (!view) return;
+      const { ctx, width, height } = view;
+      ctx.scale(width / 420, height / 166);
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = palette.muted;
+
+      line(ctx, 22, 52, 22, 126);
+      for (let y = 55; y <= 125; y += 9) line(ctx, 12, y + 6, 22, y);
+
+      for (const [left, right] of [[22, 154], [230, 337]]) {
+        const springStart = left + 14;
+        const springEnd = right - 14;
+        ctx.beginPath();
+        ctx.moveTo(left, 70);
+        ctx.lineTo(springStart, 70);
+        for (let i = 1; i <= 10; i += 1) {
+          ctx.lineTo(springStart + i * (springEnd - springStart) / 11, 70 + (i % 2 ? -7 : 7));
+        }
+        ctx.lineTo(springEnd, 70);
+        ctx.lineTo(right, 70);
+        ctx.stroke();
+
+        const center = (left + right) / 2;
+        line(ctx, left, 109, center - 13, 109);
+        line(ctx, center - 13, 101, center - 13, 117);
+        line(ctx, center - 13, 101, center + 12, 101);
+        line(ctx, center - 13, 117, center + 12, 117);
+        line(ctx, center, 103, center, 115);
+        line(ctx, center, 109, right, 109);
+      }
+
+      ctx.fillStyle = palette.green;
+      ctx.fillRect(154, 52, 76, 74);
+      ctx.fillStyle = palette.orange;
+      ctx.fillRect(337, 56, 67, 66);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 21px system-ui, sans-serif";
+      ctx.fillText("m₁", 192, 89);
+      ctx.fillText("m₂", 370.5, 89);
+
+      ctx.fillStyle = palette.muted;
+      ctx.font = "15px system-ui, sans-serif";
+      ctx.fillText("k₁, c₁", 88, 147);
+      ctx.fillText("k₂, c₂", 284, 147);
+      ctx.strokeStyle = palette.green;
+      ctx.fillStyle = palette.green;
+      line(ctx, 158, 30, 226, 30);
+      line(ctx, 226, 30, 219, 25);
+      line(ctx, 226, 30, 219, 35);
+      line(ctx, 192, 31, 192, 52);
+      ctx.fillText("F(t)", 192, 14);
+    }
+
+    function settings() {
+      const ratio = controls.elements.ratio;
+      const frequency = controls.elements.frequency;
+      const damping = controls.elements.damping;
+      for (const [input, unit] of [[ratio, "%"], [frequency, "Hz"], [damping, "%"]]) {
+        const label = number.format(input.valueAsNumber) + " " + unit;
+        document.querySelector("#" + input.id + "-value").value = label;
+        input.setAttribute("aria-valuetext", label);
+      }
+      return { massRatio: ratio.valueAsNumber / 100, tuning: frequency.valueAsNumber, damping: damping.valueAsNumber / 100 };
+    }
+
+    function drawResponse() {
+      const { massRatio, tuning, damping } = settings();
+      document.querySelector("#with-result").textContent = formatLevel(level(primaryFrequency, massRatio, tuning, damping));
+      document.querySelector("#without-result").textContent = formatLevel(level(primaryFrequency, 0, tuning, damping));
+
+      const view = prepareCanvas(response);
+      if (!view) return;
+      const { ctx, width, height } = view;
+      const plot = { left: 43, top: 26, right: width - 18, bottom: height - 46 };
+      const compact = width < 430;
+      const x = f => plot.left + (f - frequencyMin) * (plot.right - plot.left) / (frequencyMax - frequencyMin);
+      const y = db => plot.bottom - (db - levelMin) * (plot.bottom - plot.top) / (levelMax - levelMin);
+
+      ctx.lineWidth = 1;
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillStyle = palette.muted;
+      ctx.fillText("Normierte Nachgiebigkeit [dB]", plot.left, 10);
+      ctx.textAlign = "right";
+      for (const tick of [-40, -20, 0, 20, 40]) {
+        ctx.strokeStyle = tick === 0 ? "#bac9be" : palette.grid;
+        line(ctx, plot.left, y(tick), plot.right, y(tick));
+        ctx.fillText(number.format(tick), plot.left - 7, y(tick));
+      }
+      ctx.textAlign = "center";
+      ctx.strokeStyle = palette.grid;
+      const ticks = compact ? [200, 300, 400, 500, 600] : [200, 250, 300, 350, 400, 450, 500, 550, 600, 650];
+      for (const tick of ticks) {
+        line(ctx, x(tick), plot.top, x(tick), plot.bottom);
+        ctx.fillText(String(tick), x(tick), plot.bottom + 14);
+      }
+      ctx.fillText("Frequenz [Hz]", (plot.left + plot.right) / 2, height - 9);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.left, plot.top, plot.right - plot.left, plot.bottom - plot.top);
+      ctx.clip();
+      const samples = Array.from({ length: 901 }, (_, i) => frequencyMin + i * 0.5);
+      samples.push(tuning);
+      samples.sort((a, b) => a - b);
+
+      for (const [ratio, color, dash, weight] of [
+        [0, palette.bare, [6, 5], 1.65],
+        [massRatio, palette.green, [], 2.6]
+      ]) {
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = weight;
+        ctx.beginPath();
+        for (const [index, f] of samples.entries()) {
+          const db = level(f, ratio, tuning, damping);
+          const drawingLevel = Math.max(db, levelMin - 18);
+          if (index === 0) ctx.moveTo(x(f), y(drawingLevel));
+          else ctx.lineTo(x(f), y(drawingLevel));
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    controls.addEventListener("input", drawResponse);
+    controls.addEventListener("reset", () => requestAnimationFrame(drawResponse));
+    const resize = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === response) drawResponse();
+        else drawSchematic();
+      }
+    });
+    resize.observe(response);
+    resize.observe(schematic);
+  </script>
+</body>
+</html>
